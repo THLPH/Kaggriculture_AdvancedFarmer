@@ -128,8 +128,9 @@ weakening the anchor while heating everything else was the error.**
 | **6c** | **the combined expert** | **new** |
 | 7 | BC: labels, data collection, weighted fit, DAgger, logit adjust | **rewritten for the combined expert** |
 | 8 | post-BC temperature calibration | mechanism unchanged, target 0.55 |
-| 9 | `train_ppo` | **exploration temperature wired in** |
-| 10–13 | eval, submission packaging, mp runner, outlook | unchanged |
+| 9 | `train_ppo` | **exploration temperature + mode-collapse alarm wired in** |
+| 10 | final eval + **🎬 replay cell** (`replay_vs_starter.html`, browser-downloadable on Colab) | replay cell new |
+| 11–13 | submission packaging, mp runner, outlook | unchanged |
 
 ---
 
