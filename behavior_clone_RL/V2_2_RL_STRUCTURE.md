@@ -81,10 +81,12 @@ network can never choose an illegal action** — legality comes from
 |---|---|---|---|
 | BC teacher | starter bot (carrot-only) | **combined expert** (6c) | richer labels: hands, animals, hiring, price-aware crops |
 | `target_entropy` | 0.4 nats | **0.55 nats** | v2.1 init was too peaked → PPO had nothing to explore |
-| `ent_coef` decay | 0.01 → 0.005 | **0.02 → 0.003** | keep sampling broad longer |
-| KL anchor | 0.05 → 0 over 15 ep | **0.02 → 0 over 10 ep** | anchor was pinning the policy to "starter ±ε" |
+| `ent_coef` decay | 0.01 → 0.005 | **0.01 → 0.003** | v2.2.1: 0.02 was too hot (see post-mortem below) |
+| KL anchor | 0.05 → 0 over 15 ep | **0.05 → 0 over 50 ep** | v2.2.1: the anchor must **outlive** the exploration window |
 | League mix p1 | starter 0.6 / random 0.4 | **starter 0.5 / random 0.5** | random opponents widen state coverage early |
-| **Exploration phase** | — | **`act_multi(..., temp=explore_temp)`** — both rollout sampling *and* the PPO update divide logits by `T=1.3` for the first `explore_epochs` | ratio math stays consistent while the policy deliberately tries off-expert actions before committing |
+| **Exploration phase** | — | **`act_multi(..., temp=explore_temp)`** — rollout sampling *and* the PPO update divide logits by `T=1.3` for the first `explore_epochs` epochs — v2.2.1: **3** (was 15) | ratio math stays consistent while value warm-up sees diverse data; the window now ends before the anchor does |
+| **Mode-collapse alarm** | — | **greedy eval every 5 epochs; 3 consecutive checks below 50% of the running best → early stop** (`ppo_collapsed.pt` saved, message says reload `bc_init.pt`) | the first v2.2 Colab run converged to do-nothing ($3,000) silently |
+| **BC resume** | — | `bc_resume=True`: if `checkpoints/bc_init.pt` exists, load it instead of re-collecting expert data | expert collection is expensive; a rerun after a collapse shouldn't pay for it again |
 | BC collection | 1 env-seq via the runner | **`bc_envs` parallel real-env episodes** (seeds drawn from a fixed rng) | more/fresher expert data per fit |
 
 **Why the exploration changes matter**: v2.1's failure mode was that BC produced an
@@ -95,6 +97,22 @@ price swings). v2.2 starts the policy hotter (0.55), decays the entropy bonus
 slower, releases the anchor earlier, and — the biggest lever — **samples its first
 PPO epochs at temperature 1.3 on both sides of the ratio** so the update stays
 unbiased while the rollout distribution is deliberately wider.
+
+#### 1.4.1 Post-mortem: the first Colab run (v2.2 → v2.2.1)
+
+The first full Colab run of v2.2 converged to **do-nothing** — final money froze at
+exactly the starting $3,000 while the starter bot finished at ~$2,400. The log
+showed the mechanism: `final$ 1` at epoch 0 (the hot-sampled policy burned its whole
+budget and never completed a farm loop), sampled **entropy rising to 3–4.7 nats**
+(the 0.02 entropy bonus + T=1.3 rollouts), and the **KL anchor already annealed to
+zero by epoch 10 while the hot phase ran to epoch 15** — during the most chaotic
+epochs nothing tied the policy to the expert. PPO's reward is Δmoney, so "spend and
+fail" scored worse than "do nothing"; the optimizer correctly chose do-nothing, and
+the league then filled with do-nothing snapshots, locking it in. v2.2.1 rebalances
+the set: entropy bonus back to 0.01, anchor 0.05 over 50 epochs (outliving the
+3-epoch exploration window), plus the mode-collapse alarm above. Lesson recorded:
+**the anchor, entropy bonus, and rollout temperature must be tuned as one set —
+weakening the anchor while heating everything else was the error.**
 
 ### 1.5 Section map of the notebook
 
