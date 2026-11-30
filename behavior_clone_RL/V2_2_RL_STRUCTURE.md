@@ -284,3 +284,28 @@ score       = (forecast_price · units_per_harvest · cycles_left − seed_cost)
 - Intermediate failures caught by these gates and fixed before commit: turn-0
   melon-seed bankruptcy ($148) → cycle-aware scoring + staged buys; idle units while
   plants died → `used_units` assignment fix.
+
+---
+
+## 3. v3 addendum — BC from real top-agent episodes
+
+`Kaggressulture_RL_v3.ipynb` = v2.2.1 + a new **BC source** (section 6d, inserted
+before section 7). The learner, PPO, exploration set, collapse alarm, and replay
+cell are untouched.
+
+- **`bc_source = "kaggle"`** (default in non-SMOKE runs): the BC init is fit on the
+  **recorded moves of the top-10 real agents by median final money**, downloaded
+  from the official Kaggle episode dumps (`episodes-index` → per-day datasets →
+  full JSON replays; per step both agents' actions *and* observations).
+  Pipeline: credentials (env → Drive → Colab upload, fails soft) → index manifest
+  dates → per-day download → median-score every agent → top 10 (≥ `kag_min_eps`
+  episodes each) → parse **only their steps** (recorded obs →
+  `encode_obs2`/`action_masks2`; recorded action dict → `expert_labels`; illegal
+  steps dropped, never imitated) → `checkpoints/bc_kaggle.pt` tensors.
+- **The combined expert stays** as the DAgger relabeler (off-distribution
+  corrective labels) and the fallback (`bc_source = "expert"`, or automatically
+  when credentials/download/parse fail).
+- Verified locally on synthetic real-format episodes (`.json`, `.json.gz`,
+  `.jsonl` layouts; expert at both seats): scoring → top selection → parsing →
+  tensors → `bc_fit` → eval, all labels legal. Download cells require Kaggle
+  credentials and run on Colab. `kag_inspect()` diagnoses dump-layout changes.
