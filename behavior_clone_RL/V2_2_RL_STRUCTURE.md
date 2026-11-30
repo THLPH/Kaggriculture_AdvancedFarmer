@@ -150,6 +150,7 @@ been inspected; PPO cannot be judged until that gate is seen.
 | 8 | post-BC temperature calibration | mechanism unchanged, target 0.55 |
 | 9 | `train_ppo` | **exploration temperature + mode-collapse alarm wired in** |
 | 10 | final eval + **🎬 replay cell** (`replay_vs_starter.html`, browser-downloadable on Colab) | replay cell new |
+| 9 (checkpoints) | **every `.pt` checkpoint also renders `trained_vs_starter_ep{N}.html`** into `checkpoints/` (`ckpt_replay` flag) — watch behavior evolve across training, not just scores | v2.2.2 addition |
 | 11–13 | submission packaging, mp runner, outlook | unchanged |
 
 ---
