@@ -114,6 +114,26 @@ the set: entropy bonus back to 0.01, anchor 0.05 over 50 epochs (outliving the
 **the anchor, entropy bonus, and rollout temperature must be tuned as one set —
 weakening the anchor while heating everything else was the error.**
 
+#### 1.4.2 Run 2 post-mortem (v2.2.1 → v2.2.2)
+
+The second Colab run (anchor 0.05/50, ent_coef 0.01) improved the symptoms —
+sampled entropy stayed ≤ 3 nats (never the 4.7 explosion), the anchor held to
+epoch 50 — but `final$` tracked the same curve as run 1 (0 → 2945 by epoch 60,
+creeping to the 3000 do-nothing attractor). Post-mortem found **two bugs in the
+v2.2.1 safety net as shipped**: (a) the mode-collapse alarm state
+(`best_greedy, bad_greedy`) was initialized **inside** the epoch loop, so it reset
+every epoch and the alarm could never accumulate — it has never fired in any run;
+(b) greedy checks ran at `done_epochs % 5 == 0` (epochs 4, 9, 14 …) while logs
+print at `epoch % 5 == 0` (0, 5, 10 …) — mutually exclusive, so **no log line has
+ever shown a GREEDY score**. Both runs were blind. v2.2.2: alarm state hoisted
+across epochs, greedy checks aligned with logged epochs (a GREEDY score now prints
+in every 5th log line, starting at epoch 0 = the post-BC baseline). Also reverted
+to v2.1's proven `target_entropy = 0.4` (0.55 made sampled play catastrophic) and
+`explore_temp = 1.0` (hot sampling produced $0–1 episodes in both runs). Open
+question after two collapsed runs: the **BC init's sampled quality** — the
+BC-stage cell outputs (label histogram, post-BC eval, temperature grid) have never
+been inspected; PPO cannot be judged until that gate is seen.
+
 ### 1.5 Section map of the notebook
 
 | § | Content | v2.1 → v2.2 |
