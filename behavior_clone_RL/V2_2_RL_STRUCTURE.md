@@ -287,25 +287,31 @@ score       = (forecast_price · units_per_harvest · cycles_left − seed_cost)
 
 ---
 
-## 3. v3 addendum — BC from real top-agent episodes
+## 3. v3 addendum — BC from real top-agent episodes (simplified)
 
 `kaggriculture_RL_v3.ipynb` = v2.2.1 + a new **BC source** (section 6d, inserted
 before section 7). The learner, PPO, exploration set, collapse alarm, and replay
 cell are untouched.
 
-- **`bc_source = "kaggle"`** (default in non-SMOKE runs): the BC init is fit on the
-  **recorded moves of the top-10 real agents by median final money**, downloaded
-  from the official Kaggle episode dumps (`episodes-index` → per-day datasets →
-  full JSON replays; per step both agents' actions *and* observations).
-  Pipeline: credentials (env → Drive → Colab upload, fails soft) → index manifest
-  dates → per-day download → median-score every agent → top 10 (≥ `kag_min_eps`
-  episodes each) → parse **only their steps** (recorded obs →
-  `encode_obs2`/`action_masks2`; recorded action dict → `expert_labels`; illegal
-  steps dropped, never imitated) → `checkpoints/bc_kaggle.pt` tensors.
-- **The combined expert stays** as the DAgger relabeler (off-distribution
-  corrective labels) and the fallback (`bc_source = "expert"`, or automatically
-  when credentials/download/parse fail).
-- Verified locally on synthetic real-format episodes (`.json`, `.json.gz`,
-  `.jsonl` layouts; expert at both seats): scoring → top selection → parsing →
-  tensors → `bc_fit` → eval, all labels legal. Download cells require Kaggle
-  credentials and run on Colab. `kag_inspect()` diagnoses dump-layout changes.
+- **`bc_source = "top"`** (non-SMOKE default): the BC init is fit on the **recorded
+  moves of the three downloaded top performers** — full episode JSONs dropped into
+  `top_performers/` (one 720-step episode per file; per step both seats' recorded
+  action *and* observation). No Kaggle credentials, no downloads, no scoring pass —
+  every seat in every file is a top performer, so all seats are cloned.
+- **Replay convention (verified against env 1.32.7 locally)**: `steps[t].observation`
+  is the *post-action* state; the recorded `steps[t].action` was chosen from
+  `steps[t−1].observation`. The loader pairs action[t] with that **pre-action**
+  observation before encoding/masking. (Pairing with the post-action state
+  mislabels ~97% of frames as illegal — this was found and fixed in testing.)
+- **Labels**: recorded actions → frozen action-table indices (section-3 decoders'
+  vocabulary). Ops outside the table (`DROP`, shed-side `PLACE <item>`) label as
+  PASS for that unit; market label = first non-SELL order. Only the first
+  `U = 5` units of each episode are cloned (top agents hire up to 13 hands).
+- **Filter**: env-steps whose farmer or market label is illegal under its own mask
+  are dropped (~17% in practice — genuinely illegal recorded attempts the env
+  silently no-ops), never imitated. Tensors cache to `checkpoints/bc_top.pt`.
+- **The combined expert stays** as the DAgger relabeler and the fallback
+  (`bc_source = "expert"`, or automatically when `top_performers/` is missing).
+- **Verified locally on the real three files**: parse (3570 env-steps kept),
+  100% label legality, `bc_fit` converging, eval end-to-end. The downloaded
+  agents' episode rewards: **$109k–$126k** — ~3× the hand-coded expert.
