@@ -289,7 +289,7 @@ score       = (forecast_price · units_per_harvest · cycles_left − seed_cost)
 
 ## 3. v3 addendum — BC from real top-agent episodes
 
-`Kaggressulture_RL_v3.ipynb` = v2.2.1 + a new **BC source** (section 6d, inserted
+`kaggriculture_RL_v3.ipynb` = v2.2.1 + a new **BC source** (section 6d, inserted
 before section 7). The learner, PPO, exploration set, collapse alarm, and replay
 cell are untouched.
 
