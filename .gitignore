@@ -1,0 +1,25 @@
+# --- Claude Code local state ---------------------------------------------------
+.claude/
+
+# --- JSON data dumps (episode files, configs) ----------------------------------
+# notebooks are .ipynb and are unaffected by this rule
+*.json
+*.JSON
+
+# --- intermediate training / run artifacts -------------------------------------
+# v3 local run folder (checkpoints, replays, submission package)
+v3_run/
+checkpoints/
+
+# model weights
+*.pt
+*.pth
+
+# generated replays and submission package
+replay_vs_*.html
+submission.py
+submission.tar.gz
+model.pth
+
+# --- OS junk --------------------------------------------------------------------
+.DS_Store
