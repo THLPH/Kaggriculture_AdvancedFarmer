@@ -29,6 +29,10 @@ DROP_CARRY_THRESHOLD = 20
 Position = Tuple[int, int]
 Action = List[Any]
 
+# Module-level goal telemetry updated in-place on every agent() call for
+# RL/DAgger/BC pipelines that inspect exact teacher intent alongside actions.
+_INTENT: Dict[str, Any] = {"target": None, "task": "pass"}
+
 
 def _get(obj: Any, key: str, default: Any = None) -> Any:
     """Read dict-like and attribute-like observations without raising."""
@@ -270,15 +274,24 @@ def agent(obs: Any, config: Any = None) -> Dict[str, Any]:
     try:
         state = StateView(obs)
         if not state.valid:
+            _INTENT.update({"target": None, "task": "pass"})
             return {"farmer": ["PASS"], "hands": [], "market": []}
 
         task = select_farmer_task(state)
         if task is None:
+            _INTENT.update({"target": None, "task": "pass"})
             farmer_action: Action = ["PASS"]
-        elif state.farmer == task.position:
-            farmer_action = task.action
         else:
-            farmer_action = manhattan_step(state.farmer, task.position)
+            _INTENT.update(
+                {
+                    "target": (int(task.position[0]), int(task.position[1])),
+                    "task": task.name,
+                }
+            )
+            if state.farmer == task.position:
+                farmer_action = task.action
+            else:
+                farmer_action = manhattan_step(state.farmer, task.position)
 
         hands_actions: List[Action] = [["PASS"] for _ in state.hands]
         market_orders = build_market_orders(state)
@@ -288,4 +301,5 @@ def agent(obs: Any, config: Any = None) -> Dict[str, Any]:
             "market": market_orders,
         }
     except Exception:
+        _INTENT.update({"target": None, "task": "pass"})
         return {"farmer": ["PASS"], "hands": [], "market": []}
