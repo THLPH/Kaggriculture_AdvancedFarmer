@@ -48,12 +48,23 @@ Insert kaggle submission here
 ## Improved Approach: Multi-expert BC + Self Play PPO
 use a similar work flow from v2.1, but change the carrot farming part in the Cloning block to the new improved expert agent
 ### Expert Agents
-Dedicate one slide/page for each expert agent in folder 'frontend/heuristic_agent_summary'
+Dedicate one to two slide/page for each expert agent in folder 'frontend/heuristic_agent_summary'
 
 ## Results
 show v2.7 run parameters, run results replay, training epoch history
 
+## Other approaches
+Create a chart comparing all versions (v2.1 - v2.7, v3, v4) with following column:
+| version | Expert Agents |Baseline $| Best $ | Issues |
+Note:
+- for the current best run: v2.5 $8,739 greedy and $8,458 sampled, compared to the Key self-play baseline of $8,319.
+- v2.3 baseline $38085, best $13851
+- If no Best $, leave it as NA
 
+### What we have learned
+- Having good starting agents is very effective
+- Less is more
+- Other...
 
 
 
