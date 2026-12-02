@@ -23,5 +23,40 @@ agent -> (current states, behaviors) -> Revenue at the end of day 30 (reward)
 
 ### Complex Interdependent Behavior
 - plant wheat -> feed animals
-- farmer and
+- farmer navigation
+#### Solution
+Action Masking, Behavior Clone
+
+### Fluctuating Marketing Behavior
+- quantity of the items sold impact item price
+- Shops pop up at random
+#### Solution
+Multi-expert BC, Self play loop
+
+## Midpoint Recap: Lone carrot farmer (v2.1)
+create a simple workflow based on !(frontend/assets/Other_Images/carrot_farmer.png)
+Very briefly Explain Proximal Policy Optimization (PPO) graphically
+note: in Cloning block, add 'carrot farming on starting square'. then draw a self loop for PPO league block
+### Results and Issues
+The approach works in general, however it has a few issues:
+1. limited experiment from starter: starter bot only know how to grow carrots
+    Improvement: better starting expert
+2. No exploration:only learned growing carrots
+    Improvement: adaptive entropy to Preventing Entropy Collapse and Balancing Exploration and Exploitation
+Insert kaggle submission here
+
+## Improved Approach: Multi-expert BC + Self Play PPO
+use a similar work flow from v2.1, but change the carrot farming part in the Cloning block to the new improved expert agent
+### Expert Agents
+Dedicate one slide/page for each expert agent in folder 'frontend/heuristic_agent_summary'
+
+## Results
+show v2.7 run parameters, run results replay, training epoch history
+
+
+
+
+
+
+
 

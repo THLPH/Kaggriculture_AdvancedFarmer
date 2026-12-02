@@ -23,3 +23,5 @@ model.pth
 
 # --- OS junk --------------------------------------------------------------------
 .DS_Store
+behavior_clone_RL/report_v2_7/main.tex
+behavior_clone_RL/report_v2_7/refs.bib
