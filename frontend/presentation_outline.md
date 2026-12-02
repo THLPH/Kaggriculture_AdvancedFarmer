@@ -60,6 +60,7 @@ Note:
 - for the current best run: v2.5 $8,739 greedy and $8,458 sampled, compared to the Key self-play baseline of $8,319.
 - v2.3 baseline $38085, best $13851
 - If no Best $, leave it as NA
+- Use behavior_clone_RL/V2_VERSIONS_COMPARISON.md, behavior_clone_RL/kaggriculture_RL_v3.ipynb, behavior_clone_RL/kaggriculture_RL_v4.ipynb for information
 
 ### What we have learned
 - Having good starting agents is very effective
